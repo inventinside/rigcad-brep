@@ -1,0 +1,23 @@
+[package]
+name = "rigcad-brep-offset"
+description = "rigcad-brep's offset layer: offsetting, shelling, thickening and the local operation"
+edition.workspace = true
+license.workspace = true
+# The kernel's crates are released together under one version.
+version = "1.0.1"
+rust-version.workspace = true
+
+[features]
+profile = ["rigcad-brep-kernel/profile", "rigcad-brep-sweep/profile", "rigcad-brep-blend/profile"]
+
+[dependencies]
+rigcad-brep-kernel = { version = "1.0.1", path = "../rigcad-brep-kernel" }
+rigcad-brep-sweep = { version = "1.0.1", path = "../rigcad-brep-sweep" }
+rigcad-brep-blend = { version = "1.0.1", path = "../rigcad-brep-blend" }
+
+[dev-dependencies]
+rigcad-brep-kernel = { version = "1.0.1", path = "../rigcad-brep-kernel", features = ["test-support"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[lints]
+workspace = true

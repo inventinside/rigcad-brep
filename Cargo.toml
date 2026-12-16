@@ -1,20 +1,20 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/solidcore",
-    "crates/solidcore-kernel",
-    "crates/solidcore-sweep",
-    "crates/solidcore-blend",
-    "crates/solidcore-offset",
-    "crates/cad-values",
-    "crates/solidcore-failure",
-    "crates/solidcore-record",
-    "crates/solidcore-convert",
-    "crates/solidcore-tess",
-    "crates/solidcore-ops",
-    "crates/solidcore-step",
+    "crates/rigcad-brep",
+    "crates/rigcad-brep-kernel",
+    "crates/rigcad-brep-sweep",
+    "crates/rigcad-brep-blend",
+    "crates/rigcad-brep-offset",
+    "crates/rigcad-brep-values",
+    "crates/rigcad-brep-failure",
+    "crates/rigcad-brep-record",
+    "crates/rigcad-brep-convert",
+    "crates/rigcad-brep-tess",
+    "crates/rigcad-brep-ops",
+    "crates/rigcad-brep-step",
 ]
-default-members = ["crates/solidcore"]
+default-members = ["crates/rigcad-brep"]
 
 [workspace.package]
 edition = "2021"

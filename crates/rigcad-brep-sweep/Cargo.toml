@@ -1,0 +1,20 @@
+[package]
+name = "rigcad-brep-sweep"
+description = "rigcad-brep's sweep layer: sweeps, lofts, skins, screw sweeps and prisms"
+edition.workspace = true
+license.workspace = true
+# The kernel's crates are released together under one version.
+version = "1.0.1"
+rust-version.workspace = true
+
+[features]
+profile = ["rigcad-brep-kernel/profile"]
+
+[dependencies]
+rigcad-brep-kernel = { version = "1.0.1", path = "../rigcad-brep-kernel" }
+
+[dev-dependencies]
+rigcad-brep-kernel = { version = "1.0.1", path = "../rigcad-brep-kernel", features = ["test-support"] }
+
+[lints]
+workspace = true

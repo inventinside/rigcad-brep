@@ -1,3 +1,11 @@
+rigcad-brep
+Copyright (c) 2026 RigCAD / C2 contributors
+
+This product is a modified derivative work of solidcore
+(https://github.com/tangency-labs/solidcore, Apache License 2.0), pruned and
+adapted for RigCAD / C2. The original solidcore and NVIDIA USD BRep notices
+are preserved below:
+
 solidcore
 Copyright (c) 2026 The solidcore contributors
 
