@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-offset"
 description = "rigcad-brep's offset layer: offsetting, shelling, thickening and the local operation"
 edition.workspace = true

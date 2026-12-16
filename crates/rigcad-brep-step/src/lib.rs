@@ -27,4 +27,5 @@ mod vec;
 pub mod write;
 
 #[cfg(test)]
+#[path = "../tests/unit/geom_tests.rs"]
 mod geom_tests;

@@ -452,4 +452,5 @@ pub fn untrim_face(
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/untrim/tests.rs"]
 mod tests;

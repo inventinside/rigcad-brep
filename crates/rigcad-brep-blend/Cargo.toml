@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-blend"
 description = "rigcad-brep's blend layer: fillets, chamfers, rounds, their corners and setbacks"
 edition.workspace = true

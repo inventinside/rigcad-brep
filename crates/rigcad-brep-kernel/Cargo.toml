@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-kernel"
 description = "The rigcad-brep kernel's code; the rigcad-brep crate re-exports it"
 edition.workspace = true
@@ -18,6 +19,7 @@ profile = []
 [dependencies]
 # The plain data of a failure (its kinds and responses), shared with the crates above the kernel.
 rigcad-brep-failure = { version = "0.1.0", path = "../rigcad-brep-failure" }
+geo-core.workspace = true
 serde = { version = "1", features = ["derive"] }
 thiserror.workspace = true
 

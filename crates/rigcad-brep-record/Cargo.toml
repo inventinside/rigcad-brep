@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-record"
 description = "Geometry as data: the portable B-rep record, its serde form, structural validation and the native body file. Computes no geometry."
 edition = "2024"

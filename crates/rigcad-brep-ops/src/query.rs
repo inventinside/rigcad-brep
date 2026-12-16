@@ -221,4 +221,5 @@ impl<'a> Query<'a> {
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/query/tests.rs"]
 mod tests;

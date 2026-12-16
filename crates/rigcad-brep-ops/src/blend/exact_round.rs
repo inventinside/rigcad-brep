@@ -1591,4 +1591,5 @@ pub(super) fn round_on(
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/blend/exact_round/tests.rs"]
 mod tests;

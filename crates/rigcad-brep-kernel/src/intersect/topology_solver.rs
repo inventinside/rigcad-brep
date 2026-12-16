@@ -14,4 +14,5 @@ mod projected_bound;
 pub(super) mod projected_residual;
 
 #[cfg(test)]
+#[path = "../../../tests/unit/intersect/topology_solver/silhouette_accuracy_tests.rs"]
 mod silhouette_accuracy_tests;

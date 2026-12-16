@@ -1095,4 +1095,5 @@ pub fn nearest_vertex(record: &Brep, p: Point) -> Result<(usize, Point)> {
 #[cfg(test)]
 // The tests check against closed forms (unit normals, distances); ops itself computes none.
 #[allow(clippy::disallowed_methods)]
+#[path = "../../tests/unit/datum/tests.rs"]
 mod tests;

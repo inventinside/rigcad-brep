@@ -1200,14 +1200,7 @@ fn region_holds(r: &Region2, p: Point2) -> Option<bool> {
 
 /// The distance from `p` to the segment `s`–`e`.
 fn distance_to_segment(p: Point2, s: Point2, e: Point2) -> f64 {
-    let d = Point2::new(e.x - s.x, e.y - s.y);
-    let len2 = d.x * d.x + d.y * d.y;
-    let t = if len2 > 0.0 {
-        (((p.x - s.x) * d.x + (p.y - s.y) * d.y) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    det::hypot(p.x - s.x - t * d.x, p.y - s.y - t * d.y)
+    geo_core::polygon2::point_segment_distance([p.x, p.y], [s.x, s.y], [e.x, e.y], det::hypot)
 }
 
 /// The chord of a span when the span lies within `tol` of it (its control points do, and by
@@ -2086,26 +2079,5 @@ pub fn rational_curve(knots: &[f64], homogeneous: &[[f64; 4]]) -> Result<Curve> 
 
 #[cfg(test)]
 mod conic_factor_tests {
-    use super::conic_factor;
-    use crate::math::det;
-
-    /// A parabola (`w = 1`) takes 2/3 of its control triangle; a hyperbola (`w = cosh 1`) takes
-    /// `cosh 1 (sinh 1 cosh 1 - 1) / sinh³ 1`; across `w = 1` the share is continuous; a weight
-    /// that isn't positive has none.
-    #[test]
-    fn a_conics_share_of_its_control_triangle_is_its_closed_form() {
-        let share = |w: f64| conic_factor(w).map(|(value, _)| value);
-        assert!(share(1.).is_some_and(|v| (v - 2. / 3.).abs() < 1e-15));
-        let (c, sh) = (det::cosh(1.), det::sinh(1.));
-        assert!(share(c).is_some_and(|v| (v - c * (sh * c - 1.) / (sh * sh * sh)).abs() < 1e-12));
-        for w in [1. - 1.1e-4, 1. - 0.9e-4, 1. + 0.9e-4, 1. + 1.1e-4] {
-            assert!(
-                share(w).is_some_and(|v| (v - (2. / 3. - 4. / 15. * (1. - w))).abs() < 1e-8),
-                "{w}"
-            );
-        }
-        for w in [0., -0.5, f64::NAN] {
-            assert!(share(w).is_none(), "{w}");
-        }
-    }
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/prism/profile_conic_factor_tests.rs"));
 }

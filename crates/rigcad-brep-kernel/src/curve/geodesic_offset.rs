@@ -575,4 +575,5 @@ impl Shoot<'_> {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/curve/geodesic_offset/tests.rs"]
 mod tests;

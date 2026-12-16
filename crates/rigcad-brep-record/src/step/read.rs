@@ -1119,4 +1119,5 @@ impl<'a> Reader<'a> {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/step/read/tests.rs"]
 mod tests;

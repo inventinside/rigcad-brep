@@ -36,4 +36,5 @@ pub use rigcad_brep_kernel::prism::sheet;
 pub mod transform;
 
 #[cfg(test)]
+#[path = "../../tests/unit/prism/tests.rs"]
 mod tests;

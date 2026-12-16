@@ -95,11 +95,5 @@ pub fn corner_angle(ang_tol_rad: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    #[test]
-    fn corner_angle_is_the_smaller() {
-        assert_eq!(corner_angle(1.0), 0.5 * (crate::math::PI / 180.0));
-        assert_eq!(corner_angle(1e-3), 1e-3);
-    }
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/blend/fillet_standard_solver/touch_circle.rs"));
 }

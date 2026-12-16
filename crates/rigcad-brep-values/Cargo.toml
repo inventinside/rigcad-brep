@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-values"
 description = "Plain CAD values shared by kernels and the applications on them: points and vectors, sketch planes and planar profiles. Belongs to no kernel; computes no geometry."
 edition = "2024"

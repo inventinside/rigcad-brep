@@ -21,14 +21,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "cad-values"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -178,6 +170,125 @@ dependencies = [
 ]
 
 [[package]]
+name = "rigcad-brep"
+version = "1.0.1"
+dependencies = [
+ "rigcad-brep-blend",
+ "rigcad-brep-kernel",
+ "rigcad-brep-offset",
+ "rigcad-brep-sweep",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rigcad-brep-blend"
+version = "1.0.1"
+dependencies = [
+ "rigcad-brep-kernel",
+ "rigcad-brep-sweep",
+ "serde_json",
+]
+
+[[package]]
+name = "rigcad-brep-convert"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "rigcad-brep",
+ "rigcad-brep-record",
+ "serde_json",
+]
+
+[[package]]
+name = "rigcad-brep-failure"
+version = "0.1.0"
+
+[[package]]
+name = "rigcad-brep-kernel"
+version = "1.0.1"
+dependencies = [
+ "rigcad-brep-failure",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "rigcad-brep-offset"
+version = "1.0.1"
+dependencies = [
+ "rigcad-brep-blend",
+ "rigcad-brep-kernel",
+ "rigcad-brep-sweep",
+ "serde_json",
+]
+
+[[package]]
+name = "rigcad-brep-ops"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "rigcad-brep",
+ "rigcad-brep-convert",
+ "rigcad-brep-record",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rigcad-brep-record"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "rigcad-brep-values",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "rigcad-brep-step"
+version = "0.1.0"
+dependencies = [
+ "rigcad-brep",
+ "rigcad-brep-convert",
+ "rigcad-brep-ops",
+ "rigcad-brep-record",
+]
+
+[[package]]
+name = "rigcad-brep-sweep"
+version = "1.0.1"
+dependencies = [
+ "rigcad-brep-kernel",
+]
+
+[[package]]
+name = "rigcad-brep-tess"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "rayon",
+ "rigcad-brep",
+ "rigcad-brep-convert",
+ "rigcad-brep-ops",
+ "rigcad-brep-record",
+ "serde",
+ "serde_json",
+ "spade",
+ "thiserror",
+]
+
+[[package]]
+name = "rigcad-brep-values"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "robust"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -237,117 +348,6 @@ name = "smallvec"
 version = "1.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8"
-
-[[package]]
-name = "solidcore"
-version = "1.0.1"
-dependencies = [
- "serde",
- "serde_json",
- "solidcore-blend",
- "solidcore-kernel",
- "solidcore-offset",
- "solidcore-sweep",
-]
-
-[[package]]
-name = "solidcore-blend"
-version = "1.0.1"
-dependencies = [
- "serde_json",
- "solidcore-kernel",
- "solidcore-sweep",
-]
-
-[[package]]
-name = "solidcore-convert"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "serde_json",
- "solidcore",
- "solidcore-record",
-]
-
-[[package]]
-name = "solidcore-failure"
-version = "0.1.0"
-
-[[package]]
-name = "solidcore-kernel"
-version = "1.0.1"
-dependencies = [
- "serde",
- "serde_json",
- "solidcore-failure",
- "thiserror",
-]
-
-[[package]]
-name = "solidcore-offset"
-version = "1.0.1"
-dependencies = [
- "serde_json",
- "solidcore-blend",
- "solidcore-kernel",
- "solidcore-sweep",
-]
-
-[[package]]
-name = "solidcore-ops"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "serde",
- "serde_json",
- "solidcore",
- "solidcore-convert",
- "solidcore-record",
-]
-
-[[package]]
-name = "solidcore-record"
-version = "0.1.0"
-dependencies = [
- "cad-values",
- "flate2",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "solidcore-step"
-version = "0.1.0"
-dependencies = [
- "solidcore",
- "solidcore-convert",
- "solidcore-ops",
- "solidcore-record",
-]
-
-[[package]]
-name = "solidcore-sweep"
-version = "1.0.1"
-dependencies = [
- "solidcore-kernel",
-]
-
-[[package]]
-name = "solidcore-tess"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "rayon",
- "serde",
- "serde_json",
- "solidcore",
- "solidcore-convert",
- "solidcore-ops",
- "solidcore-record",
- "spade",
- "thiserror",
-]
 
 [[package]]
 name = "spade"

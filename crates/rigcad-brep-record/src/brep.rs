@@ -1027,4 +1027,5 @@ impl Brep {
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/brep/tests.rs"]
 mod tests;

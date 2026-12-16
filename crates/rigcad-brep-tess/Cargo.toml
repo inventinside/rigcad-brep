@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-tess"
 description = "Geometry made drawable: each face of a B-rep record meshed in its own (u, v), edges sampled once so faces meet exactly, as a plan the CPU or a GPU evaluates, plus display levels of detail"
 edition = "2024"
@@ -16,6 +17,8 @@ categories = ["graphics", "mathematics"]
 rigcad-brep = { path = "../rigcad-brep" }
 rigcad-brep-record = { path = "../rigcad-brep-record" }
 rigcad-brep-convert = { path = "../rigcad-brep-convert" }
+geo-core.workspace = true
+cdt.workspace = true
 serde = { version = "1", features = ["derive"] }
 thiserror.workspace = true
 # Constrained Delaunay triangulation, the general face method.

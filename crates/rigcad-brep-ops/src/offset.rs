@@ -1166,4 +1166,5 @@ mod surface;
 pub use surface::offset_surface;
 
 #[cfg(test)]
+#[path = "../../tests/unit/offset/tests.rs"]
 mod tests;

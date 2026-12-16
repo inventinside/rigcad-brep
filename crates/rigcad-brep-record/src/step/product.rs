@@ -1124,4 +1124,5 @@ impl ProductStructure {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/step/product/tests.rs"]
 mod tests;

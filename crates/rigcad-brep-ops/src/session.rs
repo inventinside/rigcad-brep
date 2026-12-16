@@ -1262,4 +1262,5 @@ pub fn crash_test() -> Result<()> {
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/session/tests.rs"]
 pub(crate) mod tests;

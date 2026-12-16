@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-ops"
 description = "The modelling operations applications built on rigcad-brep call: each a sequence of kernel calls, converting through rigcad-brep-convert, computing no geometry of its own"
 edition.workspace = true

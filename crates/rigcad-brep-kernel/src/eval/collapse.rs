@@ -2360,4 +2360,6 @@ pub fn pcurve_onto_knots(
 }
 
 #[cfg(test)]
-mod tests;
+mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/eval/collapse/tests.rs"));
+}

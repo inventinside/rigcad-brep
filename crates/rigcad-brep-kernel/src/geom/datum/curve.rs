@@ -504,4 +504,5 @@ fn end_point(k: &Kernel, c: &crate::curve::curve::Curve, t: f64) -> Result<Point
 }
 
 #[cfg(test)]
+#[path = "../../../../tests/unit/geom/datum/curve/tests.rs"]
 mod tests;

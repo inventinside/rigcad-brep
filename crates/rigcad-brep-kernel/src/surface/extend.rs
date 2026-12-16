@@ -2501,4 +2501,6 @@ pub use sides::{ExtendedSides, SideExtension};
 )]
 pub mod test_support;
 #[cfg(test)]
-pub(crate) mod tests;
+pub(crate) mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/surface/extend/tests.rs"));
+}

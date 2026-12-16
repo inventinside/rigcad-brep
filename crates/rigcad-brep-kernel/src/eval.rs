@@ -82,4 +82,5 @@ pub enum EvalError {
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/eval/tests.rs"]
 mod tests;

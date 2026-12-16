@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-failure"
 description = "The plain data of a rigcad-brep failure: its stable kinds, the registry of their codes, and how a caller responds to each. Depends on no workspace crate."
 edition.workspace = true

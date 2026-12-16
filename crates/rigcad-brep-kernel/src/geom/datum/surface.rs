@@ -398,4 +398,5 @@ fn ensure_positive(radius: f64) -> Result<()> {
 }
 
 #[cfg(test)]
+#[path = "../../../../tests/unit/geom/datum/surface/tests.rs"]
 mod tests;

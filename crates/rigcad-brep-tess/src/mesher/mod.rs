@@ -3899,6 +3899,9 @@ fn closed_boundary(
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/mesher/mesh_tests.rs"]
 mod mesh_tests;
 #[cfg(test)]
-mod tests;
+mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/mesher/tests.rs"));
+}

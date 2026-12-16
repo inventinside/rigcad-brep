@@ -150,4 +150,6 @@ pub fn limit_along(
 }
 
 #[cfg(test)]
-mod tests;
+mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/eval/pole/tests.rs"));
+}

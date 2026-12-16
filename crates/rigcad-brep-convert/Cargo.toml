@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-convert"
 description = "The one conversion between rigcad-brep-record's plain data and the kernel's values: field copies, no geometry"
 edition.workspace = true

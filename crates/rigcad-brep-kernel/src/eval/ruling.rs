@@ -111,4 +111,6 @@ pub fn angle_crossing(
 }
 
 #[cfg(test)]
-mod tests;
+mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/eval/ruling/tests.rs"));
+}

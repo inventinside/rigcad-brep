@@ -214,4 +214,5 @@ fn certified(a: &Curve, b: &Curve) -> Option<f64> {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/query/deviation/tests.rs"]
 mod tests;

@@ -109,8 +109,11 @@ impl LineFamily {
 }
 
 #[cfg(test)]
+#[path = "../../../../tests/unit/prism/profile/line_family/clip_tests.rs"]
 mod clip_tests;
 #[cfg(test)]
+#[path = "../../../../tests/unit/prism/profile/line_family/generate_tests.rs"]
 mod generate_tests;
 #[cfg(test)]
+#[path = "../../../../tests/unit/prism/profile/line_family/phase_tests.rs"]
 mod phase_tests;

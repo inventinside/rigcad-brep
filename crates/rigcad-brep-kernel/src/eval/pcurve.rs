@@ -2376,21 +2376,6 @@ fn segment_data(
     segment_data_with(p, knots, ctrl, a, b, insert_knot)
 }
 
-/// Exact authored tensor-row restriction using separate knot-difference factors.
-/// Shares the existing cut and insertion algorithms without changing native pcurves.
-pub(crate) fn segment_guide(
-    p: usize,
-    knots: &[f64],
-    ctrl: &[[f64; 4]],
-    a: f64,
-    b: f64,
-) -> crate::Result<(Vec<f64>, Vec<[f64; 4]>)> {
-    segment_data_with(p, knots, ctrl, a, b, |p, knots, ctrl, t| {
-        insert_knot_with(p, knots, ctrl, t, guide_factors)
-    })
-    .map_err(|error| error.into_solid("eval::pcurve::segment_guide"))
-}
-
 fn segment_data_with(
     p: usize,
     knots: &[f64],

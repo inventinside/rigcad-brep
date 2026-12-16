@@ -1523,4 +1523,5 @@ pub fn is_plane(surface: &Surface) -> bool {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/blend/exact_round/tests.rs"]
 mod tests;

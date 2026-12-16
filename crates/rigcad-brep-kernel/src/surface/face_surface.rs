@@ -1555,4 +1555,6 @@ pub fn spline_record(s: &BSplineSurface) -> Result<Record> {
 }
 
 #[cfg(test)]
-mod tests;
+mod tests{
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/unit/surface/face_surface/tests.rs"));
+}

@@ -805,4 +805,5 @@ pub fn nearest_point(points: &[Point3], p: Point3) -> Result<(usize, f64)> {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/geom/datum/tests.rs"]
 mod tests;

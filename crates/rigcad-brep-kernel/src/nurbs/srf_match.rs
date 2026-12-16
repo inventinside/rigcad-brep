@@ -891,4 +891,5 @@ fn span(u: &[f64], i: usize, j: usize) -> Result<f64> {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/unit/nurbs/srf_match/tests.rs"]
 mod tests;

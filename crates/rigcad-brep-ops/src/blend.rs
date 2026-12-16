@@ -6733,7 +6733,9 @@ fn fillet_variable_impl(
 }
 
 #[cfg(test)]
+#[path = "../../tests/unit/blend/tests.rs"]
 mod tests;
 
 #[cfg(test)]
+#[path = "../../tests/unit/blend/overflow_contract_tests.rs"]
 mod overflow_contract_tests;

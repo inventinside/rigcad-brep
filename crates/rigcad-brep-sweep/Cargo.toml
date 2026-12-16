@@ -1,4 +1,5 @@
 [package]
+exclude = ["tests/"]
 name = "rigcad-brep-sweep"
 description = "rigcad-brep's sweep layer: sweeps, lofts, skins, screw sweeps and prisms"
 edition.workspace = true
