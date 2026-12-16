@@ -209,7 +209,9 @@ use crate::geom::certified::above;
 use crate::geom::spline_space::{
     contract, embed, tensor_fit, Cond, Interpolant, Linear, Monotone, Space, MAX_END_FACTOR,
 };
-use crate::hlr::vec::clamp_to;
+fn clamp_to(v: f64, lo: f64, hi: f64) -> f64 {
+    v.clamp(lo, hi)
+}
 use crate::kernel::Kernel;
 use crate::math::{det, Vec3};
 use crate::nurbs::b_spline_surface::BSplineSurface;

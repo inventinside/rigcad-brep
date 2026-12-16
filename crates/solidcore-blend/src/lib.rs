@@ -10,8 +10,6 @@
 #![forbid(unsafe_code)]
 
 pub mod blend;
-#[cfg(test)]
-mod kernel_tests;
 
 pub(crate) use solidcore_kernel::{
     boolean, curve, error, eval, geom, heal, intersect, kernel, mass, math, nurbs, offset,

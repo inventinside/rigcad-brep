@@ -525,8 +525,6 @@ pub enum Error {
     },
     /// A datum construction refused, and why: its typed refusal ([`crate::datum::DatumRefusal`]).
     Datum(crate::datum::DatumRefusal),
-    /// A development refused, and why: the kernel's reason and the record face it reads ([`crate::develop::DevelopRefusal`]).
-    Develop(crate::develop::DevelopRefusal),
 }
 
 /// What failed, as stable data: the same failure always gives the same code, compared as plain
@@ -662,7 +660,6 @@ impl Error {
             Error::Profile(..) => "Profile",
             Error::Datum(..) => "Datum",
             Error::Declined { kind, .. } => kind,
-            Error::Develop(..) => "Develop",
             Error::Degenerate => "Degenerate",
             Error::UnsureRegion { .. } => "UnsureRegion",
             Error::DraftCornerRefused { .. } => "DraftCornerRefused",
@@ -1334,7 +1331,6 @@ impl std::fmt::Display for Error {
             Error::Status(s) => write!(f, "solidcore failed (status {s})"),
             Error::Dome(refusal) => write!(f, "{refusal}"),
             Error::Datum(refusal) => write!(f, "{refusal}"),
-            Error::Develop(refusal) => write!(f, "{refusal}"),
             Error::Refused { operation, reason } => write!(f, "{operation}: {reason}"),
             Error::Argument => write!(f, "invalid argument"),
             Error::Empty => write!(f, "the result is empty"),
@@ -1625,12 +1621,6 @@ fn typed(e: SolidError) -> Error {
     if let Some(d) = e.datum_failure() {
         return Error::Datum(crate::datum::DatumRefusal::of_kernel(d));
     }
-    if let Some(d) = e.develop_failure() {
-        return Error::Develop(crate::develop::DevelopRefusal {
-            face: None,
-            why: *d,
-        });
-    }
     match e {
         SolidError::InvalidInput { operation, reason } => Error::Refused { operation, reason },
         e @ SolidError::MeshTopology { .. } => Error::Mesh(e.to_string().into()),
@@ -1832,23 +1822,6 @@ mod datum_tests {
         .into_error();
         assert_eq!(status(e), Error::Datum(DatumRefusal::ParallelPlanes));
     }
-
-    #[test]
-    fn a_development_refusal_arrives_typed() {
-        use solidcore::develop::DevelopFailure;
-        let e = Failure::new(
-            "develop::test",
-            Reason::Develop(DevelopFailure::NotExactClass),
-        )
-        .into_error();
-        assert_eq!(
-            status(e),
-            Error::Develop(crate::develop::DevelopRefusal {
-                face: None,
-                why: DevelopFailure::NotExactClass,
-            })
-        );
-    }
 }
 
 /// [`is_no_answer`] and [`Error::is_generic_kernel_failure`] name variants, never a status
@@ -1863,7 +1836,7 @@ mod no_answer_tests {
         defeature::DefeatureFailure, fill::FillFailure, geom::GeomFailure, heal::HealFailure,
         intersect::IntersectFailure, mass::MassFailure, nurbs::NurbsFailure, offset::OffsetFailure,
         primitive::PrimitiveFailure, query::QueryFailure, surface::SurfaceFailure,
-        sweep::SweepFailure, teeth::TeethFailure, threads::ThreadFailure,
+        sweep::SweepFailure, teeth::TeethFailure,
         topology::TopologyFailure, Failure, Reason, SM_ERR, SM_ERR_INVALID_INPUT,
     };
     use solidcore::surface::extend::ExtendRefusal;
@@ -1988,9 +1961,6 @@ mod no_answer_tests {
             typed(Reason::Geom(GeomFailure::BoxNotSetUp)),
             typed(Reason::Curve(CurveFailure::AuxiliaryVectorZero)),
             typed(Reason::Datum(DatumFailure::ParallelPlanes)),
-            typed(Reason::Develop(
-                solidcore::develop::DevelopFailure::NotExactClass,
-            )),
             typed(Reason::Query(QueryFailure::BoundOverflows)),
             typed(Reason::Topology(TopologyFailure::AllocationFailed)),
             typed(Reason::Surface(SurfaceFailure::AngleNotMeasured)),
@@ -2006,7 +1976,6 @@ mod no_answer_tests {
                 above: 0.0,
                 up_to: 1.0,
             })),
-            typed(Reason::Threads(ThreadFailure::NotFinite { what: "x" })),
             typed(Reason::FootPastDomainEnd {
                 support: 0,
                 s: [0.0, 1.0],

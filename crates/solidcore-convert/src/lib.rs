@@ -41,7 +41,6 @@
 pub mod blend;
 pub mod brep;
 pub mod sweep;
-pub mod threads;
 
 use solidcore::eval as k;
 use solidcore::prism::profile as kp;

@@ -199,16 +199,6 @@ impl Mesh {
         out
     }
 
-    /// The triangles as the indexed mesh exchange formats carry: positions and triangles, no
-    /// normals, edges or face ids.
-    #[must_use]
-    pub fn faceted(&self) -> solidcore::faceted_exchange::mesh::Mesh {
-        solidcore::faceted_exchange::mesh::Mesh::new(
-            self.positions.iter().map(|p| [p.x, p.y, p.z]).collect(),
-            self.triangles.clone(),
-        )
-    }
-
     /// How many B-rep faces have triangles: fewer than the body's faces when one could not
     /// be meshed.
     #[must_use]

@@ -19,17 +19,12 @@ pub mod agreement;
 mod boundary_reparam;
 pub mod check;
 pub mod collapse;
-pub mod constraint;
 pub mod curve;
 pub mod folded;
 pub mod form;
-pub mod form_guide_curves;
-pub mod form_transform;
-pub mod forms_view_queries;
 pub mod geometry;
 pub mod label;
 pub mod normal_section;
-pub mod outline;
 pub mod pcurve;
 #[rustfmt::skip]
 pub mod plan;

@@ -674,6 +674,7 @@ plain!(
     (),
     bool,
     f64,
+    [f64; 2],
     usize,
     [usize; 3],
     Vec<u8>,

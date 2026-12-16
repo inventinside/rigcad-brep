@@ -15,7 +15,6 @@
 //! - [`TessPlan`], [`FacePlan`]: the plan, and [`TessPlan::transformed`] for a placed copy;
 //! - [`Mesh`]: an indexed triangle mesh with its edge polylines and their display flags;
 //! - [`curve_points`]: a free curve's points at a [`MeshTolerance`], by the edge rules;
-//! - [`simplify`]: display levels of detail of a large mesh;
 //! - [`preview`]: a bounded coarse mesh of a decoded body;
 //! - [`eval`]: the plan evaluator's basis, partials and parameters, for clients that evaluate a
 //!   plan's forms themselves.
@@ -43,7 +42,6 @@ mod plan;
 mod pole;
 pub mod preview;
 mod ring;
-pub mod simplify;
 mod spec;
 mod stats;
 mod tolerance;

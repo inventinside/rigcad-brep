@@ -8,8 +8,6 @@
 //! of them with this crate's.
 #![forbid(unsafe_code)]
 
-#[cfg(test)]
-mod kernel_tests;
 pub mod prism;
 pub mod sweep;
 

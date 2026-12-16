@@ -508,9 +508,7 @@ pub fn refine_circle(
     trim: [f64; 2],
     fit: Option<Circle>,
 ) -> Option<Circle> {
-    use super::constraint::{circumcenter, V};
     use super::vec::VecExt;
-    use crate::math::Vec3;
 
     if !basis_check(2, homogeneous.len(), knots) {
         return None;
@@ -556,14 +554,9 @@ pub fn refine_circle(
     };
     let (a, b, c) = (at(0.0)?, at(1.0 / 3.0)?, at(2.0 / 3.0)?);
     let normal = (b - a).cross(c - a).normalized()?;
-    let centre = Vec3::from(
-        circumcenter(
-            V::of(a.to_array()),
-            V::of(b.to_array()),
-            V::of(c.to_array()),
-        )
-        .xyz(),
-    );
+    let (u, v) = (b - a, c - a);
+    let n = u.cross(v);
+    let centre = a + (n.cross(u) * v.dot(v) + v.cross(n) * u.dot(u)) * (0.5 / n.dot(n));
     let radius = (a - centre).length();
     let candidate = (centre.to_array(), radius, normal.to_array());
     let gap = bound(candidate)?;

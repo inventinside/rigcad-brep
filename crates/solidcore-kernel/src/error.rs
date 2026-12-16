@@ -100,7 +100,6 @@ pub mod boolean;
 pub mod curve;
 pub mod datum;
 pub mod defeature;
-pub mod develop;
 pub mod dome;
 pub mod fill;
 pub mod frame_member;
@@ -121,7 +120,6 @@ mod stage_sites;
 pub mod surface;
 pub mod sweep;
 pub mod teeth;
-pub mod threads;
 pub mod topology;
 
 pub use solidcore_failure::{ErrorKind, Response};
@@ -1068,8 +1066,6 @@ pub enum Reason {
     Curve(curve::CurveFailure),
     /// A datum construction refused ([`datum::DatumFailure`]).
     Datum(datum::DatumFailure),
-    /// A development refused ([`develop::DevelopFailure`]).
-    Develop(develop::DevelopFailure),
     /// A query failed.
     Query(query::QueryFailure),
     /// A topology routine failed.
@@ -1082,8 +1078,6 @@ pub enum Reason {
     Fill(fill::FillFailure),
     /// A tooth outline, fit or shaft-spline plan refused (`solidcraft_feature_shaft_spline`).
     Teeth(teeth::TeethFailure),
-    /// A screw thread, its size, class or tap drill refused (`crate::threads`).
-    Threads(threads::ThreadFailure),
     /// A blend certificate's feet box runs past a support's net in a direction the
     /// support's kind does not continue (not upstream, tangency-labs/solidcraft#14284):
     /// support `support` (0 or 1) over the leader's piece `s`, the box `uv` against the net's
@@ -1129,12 +1123,10 @@ impl Reason {
             | Self::Geom(_)
             | Self::Curve(_)
             | Self::Datum(_)
-            | Self::Develop(_)
             | Self::Query(_)
             | Self::Topology(_)
             | Self::Surface(_)
             | Self::Teeth(_)
-            | Self::Threads(_)
             | Self::FootPastDomainEnd { .. }
             | Self::EdgeOffItsFaces { .. } => None,
             Self::Blend(b) => b.entity(),
@@ -1162,14 +1154,12 @@ impl Reason {
             Self::Geom(g) => g.comparison_status(),
             Self::Curve(c) => c.comparison_status(),
             Self::Datum(d) => d.comparison_status(),
-            Self::Develop(d) => d.comparison_status(),
             Self::Query(q) => q.comparison_status(),
             Self::Topology(t) => t.comparison_status(),
             Self::Surface(s) => s.comparison_status(),
             Self::Blend(b) => b.comparison_status(),
             Self::Fill(w) => w.comparison_status(),
             Self::Teeth(t) => t.comparison_status(),
-            Self::Threads(t) => t.comparison_status(),
         }
     }
 
@@ -1195,14 +1185,12 @@ impl Reason {
             Self::Geom(g) => g.kind(),
             Self::Curve(c) => c.kind(),
             Self::Datum(d) => d.kind(),
-            Self::Develop(d) => d.kind(),
             Self::Query(q) => q.kind(),
             Self::Topology(t) => t.kind(),
             Self::Surface(s) => s.kind(),
             Self::Blend(b) => b.class(),
             Self::Fill(w) => w.kind(),
             Self::Teeth(t) => t.kind(),
-            Self::Threads(t) => t.kind(),
         }
     }
 }
@@ -1231,14 +1219,12 @@ impl core::fmt::Display for Reason {
             Self::Geom(g) => g.fmt(f),
             Self::Curve(c) => c.fmt(f),
             Self::Datum(d) => d.fmt(f),
-            Self::Develop(d) => d.fmt(f),
             Self::Query(q) => q.fmt(f),
             Self::Topology(t) => t.fmt(f),
             Self::Surface(s) => s.fmt(f),
             Self::Blend(b) => b.fmt(f),
             Self::Fill(w) => w.fmt(f),
             Self::Teeth(t) => t.fmt(f),
-            Self::Threads(t) => t.fmt(f),
             Self::FootPastDomainEnd {
                 support,
                 s,
@@ -1274,12 +1260,6 @@ impl From<fill::FillFailure> for Reason {
 impl From<datum::DatumFailure> for Reason {
     fn from(d: datum::DatumFailure) -> Self {
         Self::Datum(d)
-    }
-}
-
-impl From<develop::DevelopFailure> for Reason {
-    fn from(d: develop::DevelopFailure) -> Self {
-        Self::Develop(d)
     }
 }
 
@@ -1364,12 +1344,6 @@ impl From<blend::BlendFailure> for Reason {
 impl From<teeth::TeethFailure> for Reason {
     fn from(t: teeth::TeethFailure) -> Self {
         Self::Teeth(t)
-    }
-}
-
-impl From<threads::ThreadFailure> for Reason {
-    fn from(t: threads::ThreadFailure) -> Self {
-        Self::Threads(t)
     }
 }
 
@@ -1610,10 +1584,8 @@ impl SolidError {
                 | Reason::Boolean(_)
                 | Reason::Defeature(_)
                 | Reason::Datum(_)
-                | Reason::Develop(_)
                 | Reason::Fill(_)
                 | Reason::Teeth(_)
-                | Reason::Threads(_)
                 | Reason::FootPastDomainEnd { .. }
                 | Reason::EdgeOffItsFaces { .. } => false,
             },
@@ -3335,7 +3307,6 @@ mod tests {
             failed(boolean::BooleanFailure::CoincidenceUnresolved.into()),
             failed(defeature::DefeatureFailure::LoopNotPlanar.into()),
             failed(datum::DatumFailure::ParallelPlanes.into()),
-            failed(develop::DevelopFailure::NotExactClass.into()),
             failed(fill::FillFailure::NoTouchingLine.into()),
             failed(
                 teeth::TeethFailure::OutOfRange {
@@ -3346,7 +3317,6 @@ mod tests {
                 }
                 .into(),
             ),
-            failed(threads::ThreadFailure::NotFinite { what: "diameter" }.into()),
             failed(Reason::FootPastDomainEnd {
                 support: 0,
                 s: [0.0, 1.0],

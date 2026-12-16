@@ -517,7 +517,7 @@ fn prove_with(
 pub fn halve_curve(controls: &[Control], work: &mut usize) -> Result<[Vec<Control>; 2]> {
     // Surface ray certificates use degree 16; the same enclosure on a standalone
     // trim must cover all spline degrees admitted by the native face evaluator.
-    const CAPACITY: usize = super::form_guide_curves::MAX_DEGREE + 1;
+    const CAPACITY: usize = 33;
     if !(2..=CAPACITY).contains(&controls.len()) {
         return Err(ProofError::InvalidTile);
     }
@@ -536,7 +536,7 @@ pub(crate) fn split_native_tensor(
     fraction: Interval,
     work: &mut usize,
 ) -> Result<[Vec<Control>; 2]> {
-    const CAPACITY: usize = super::form_guide_curves::MAX_DEGREE + 1;
+    const CAPACITY: usize = 33;
     if axis > 1
         || size.iter().any(|n| !(2..=CAPACITY).contains(n))
         || size[0] * size[1] != controls.len()
