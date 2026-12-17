@@ -24,6 +24,7 @@ use rigcad_brep::error::Reason;
 use rigcad_brep::geom::a_object::BooleanOperation;
 use rigcad_brep::kernel::Kernel;
 use rigcad_brep::primitive::primitive_creation::p1::Boolean2d;
+use rigcad_brep::query::api_queries::{box_union, brep_bounding_box, brep_bounds_contain};
 use rigcad_brep::topology::api_files::rebuild_native;
 use rigcad_brep::topology::brep::p3::brep_copy;
 use rigcad_brep::topology::brep::p4::shrink_folded_faces;
@@ -202,6 +203,97 @@ pub fn boolean_with(a: Body, b: Body, op: BooleanOp, contract: Contract) -> Resu
             Done::Empty => witnesses.refute(k),
             d => d,
         })
+    })?;
+    result(d, Ok(None))
+}
+
+/// Union copies of two bodies under [`Contract::Closed`], retrying across swapped operand order,
+/// unconstrained union, and rebuilt native operands if the initial constrained union fails on a
+/// solid pair (such as sharp-angle hairpin overlaps where an intersection loop is left open).
+///
+/// The happy path incurs zero bounding-box work; only fallback retries verify via fast control-net
+/// bounds (`tight = false`) that neither operand was silently dropped.
+pub fn union_robust(a: &Body, b: &Body) -> Result<Option<Body>> {
+    type RetryFn = fn(&mut Kernel, &Body, &Body, Expect) -> KernelResult<Done>;
+    let inputs = [("a", a), ("b", b)];
+    if inputs.iter().any(|(_, body)| body.is_poisoned()) {
+        return Err(Error::Internal(
+            "SmApiBoolean: the body was left unfinished by an earlier panic".into(),
+        ));
+    }
+    let d = run_on("SmApiBoolean", &inputs, |k| {
+        let ca = read_locked(a, |a| brep_copy(k, a))?;
+        let cb = read_locked(b, |b| brep_copy(k, b))?;
+        let mut operands = [(ca, Proof::default()), (cb, Proof::default())];
+        let expect = expect_of(k, &mut operands, Contract::Closed)?;
+        let [(ca, _), (cb, _)] = operands;
+        let is_terminal_err = |res: &KernelResult<Done>| {
+            matches!(
+                res,
+                Err(SolidError::Cancelled { .. } | SolidError::OutOfFuel { .. })
+            ) || res
+                .as_ref()
+                .is_err_and(|e| e.root_cause().is_not_certified())
+        };
+        let first = union_pair_constrained(k, ca, cb, expect, Contract::Closed);
+        if matches!(first, Ok(Done::Body(..))) || is_terminal_err(&first) || !expect.solid() {
+            return first;
+        }
+        let Err(original) = first else { return first };
+
+        // Only compute fast non-tight bounds on the error-retry path so retries cannot
+        // silently accept a result that dropped one operand.
+        let expected_box = match (
+            read_locked(a, |a| brep_bounding_box(k, a, false)),
+            read_locked(b, |b| brep_bounding_box(k, b, false)),
+        ) {
+            (Ok(ba), Ok(bb)) => Some(box_union(&ba, &bb)),
+            _ => None,
+        };
+        let encloses_both = |k: &mut Kernel, res: &KernelResult<Done>| -> bool {
+            let Ok(Done::Body(ref body, _)) = *res else {
+                return false;
+            };
+            let Some(ref exp) = expected_box else {
+                return true;
+            };
+            brep_bounds_contain(k, body, exp, 1e-2).unwrap_or(true)
+        };
+
+        let tries: [RetryFn; 5] = [
+            |k, a, b, expect| {
+                let cb = read_locked(b, |b| brep_copy(k, b))?;
+                let ca = read_locked(a, |a| brep_copy(k, a))?;
+                union_pair_constrained(k, cb, ca, expect, Contract::Closed)
+            },
+            |k, a, b, expect| {
+                let ca = read_locked(a, |a| brep_copy(k, a))?;
+                let cb = read_locked(b, |b| brep_copy(k, b))?;
+                union_pair(k, ca, cb, expect, Contract::Closed)
+            },
+            |k, a, b, expect| {
+                let cb = read_locked(b, |b| brep_copy(k, b))?;
+                let ca = read_locked(a, |a| brep_copy(k, a))?;
+                union_pair(k, cb, ca, expect, Contract::Closed)
+            },
+            |k, a, b, expect| {
+                let cb = read_locked(b, |b| rebuild_native(k, b))?;
+                let ca = read_locked(a, |a| rebuild_native(k, a))?;
+                union_pair_constrained(k, cb, ca, expect, Contract::Closed)
+            },
+            |k, a, b, expect| {
+                let ca = read_locked(a, |a| rebuild_native(k, a))?;
+                let cb = read_locked(b, |b| rebuild_native(k, b))?;
+                union_pair_constrained(k, ca, cb, expect, Contract::Closed)
+            },
+        ];
+        for attempt in tries {
+            let next = attempt(k, a, b, expect);
+            if is_terminal_err(&next) || encloses_both(k, &next) {
+                return next;
+            }
+        }
+        Err(original)
     })?;
     result(d, Ok(None))
 }

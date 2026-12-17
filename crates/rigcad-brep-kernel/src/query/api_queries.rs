@@ -889,6 +889,22 @@ pub fn brep_bounding_box(k: &Kernel, brep: &Brep, tight: bool) -> Result<Extent3
     }
 }
 
+/// Union of two 3D bounding boxes.
+#[must_use]
+pub fn box_union(a: &Extent3d, b: &Extent3d) -> Extent3d {
+    a.union(b)
+}
+
+/// Whether `brep`'s loose bounding box encloses `expected` within `tolerance`.
+pub fn brep_bounds_contain(
+    k: &Kernel,
+    brep: &Brep,
+    expected: &Extent3d,
+    tolerance: f64,
+) -> Result<bool> {
+    Ok(expected.is_contained_by(&brep_bounding_box(k, brep, false)?, tolerance))
+}
+
 /// Loose or tight face box (`SmApiFaceBoundingBox`); missing queries are `Unported`.
 pub fn face_bounding_box(k: &Kernel, brep: &Brep, face: FaceId, tight: bool) -> Result<Extent3d> {
     if tight {

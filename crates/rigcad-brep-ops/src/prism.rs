@@ -18,7 +18,9 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 use rigcad_brep::blend::fillet_section::interval::Ivl;
-use rigcad_brep::boolean::api_brep::{boolean_2d, boolean_2d_with_edge_history, Boolean2dOutcome};
+use rigcad_brep::boolean::api_brep::{
+    boolean_2d, boolean_2d_with_edge_history, combine_disjoint_breps, Boolean2dOutcome,
+};
 use rigcad_brep::boolean::edge_history::{BoundaryHistory, EdgeSources};
 use rigcad_brep::error::Reason;
 use rigcad_brep::eval::Frame;
@@ -42,10 +44,10 @@ pub use rigcad_brep::prism::placement::LoopPlacement;
 pub use rigcad_brep::prism::profile::ProfileRefusal;
 
 use crate::body::Contract;
-use crate::body::{finish, Body, Expect};
+use crate::body::{finish_under, Body, Expect};
 use crate::boolean::{union_all_with, BooleanOp};
 use crate::order::{self, Order};
-use crate::session::{read_body, run, run_on, Answer};
+use crate::session::{read_body, run, run_on, run_parallel, Answer};
 use crate::{Error, Result};
 
 /// Whether a generated cubic matches a trimmed interval of a source cubic, in either direction.
@@ -614,6 +616,18 @@ pub fn extrude_planar_regions(
     start: f64,
     end: f64,
 ) -> Result<Body> {
+    extrude_planar_regions_with(plane, regions, start, end, Contract::Proved)
+}
+
+/// [`extrude_planar_regions`] under `contract`: normalizes overlapping/nested regions in the
+/// plane, extrudes each resulting piece in parallel, and joins them under `contract`.
+pub fn extrude_planar_regions_with(
+    plane: &Plane,
+    regions: &[Region2],
+    start: f64,
+    end: f64,
+    contract: Contract,
+) -> Result<Body> {
     if regions.is_empty() {
         return Err(Error::Argument);
     }
@@ -634,20 +648,70 @@ pub fn extrude_planar_regions(
         if read.regions.is_empty() {
             return Ok(Out(Err(Error::Empty)));
         }
-        let mut solids = Vec::new();
-        for r in &read.regions {
-            let b = extrude::extrude_region(k, &target, r, start, end)?;
-            match finish(k, b, Expect::SOLID)? {
-                Ok(body) => solids.push(body),
+        let built = run_parallel(k, read.regions, |wk, r| {
+            let b = extrude::extrude_region(wk, &target, &r, start, end)?;
+            finish_under(wk, b, Expect::SOLID, contract)
+        })?;
+        let mut solids = Vec::with_capacity(built.len());
+        for piece in built {
+            match piece {
+                Ok((body, outward)) => solids.push(Body::held(body, outward)),
                 Err(e) => return Ok(Out(Err(e))),
             }
         }
         Ok(Out(Ok(solids)))
     })?;
-    union_all_with(
-        pieces.0?.into_iter().map(Body::new).collect(),
-        Contract::Proved,
-    )
+    match <[Body; 1]>::try_from(pieces.0?) {
+        Ok([only]) => Ok(only),
+        Err(solids) => union_all_with(solids, contract),
+    }
+}
+
+/// Direct extrusion for caller-validated, strictly disjoint planar regions whose holes are
+/// strictly separated from the outer loop and from each other (outer CCW, holes CW).
+///
+/// Bypasses 2D sheet boolean normalization and read-back, extrudes each region directly in
+/// parallel, and merges disjoint region solids in linear time via [`combine_disjoint_breps`].
+pub fn extrude_clean_planar_regions(
+    plane: &Plane,
+    regions: &[Region2],
+    start: f64,
+    end: f64,
+    contract: Contract,
+) -> Result<Body> {
+    if regions.is_empty() {
+        return Err(Error::Argument);
+    }
+    let kr: Vec<_> = regions.iter().map(convert::region2).collect();
+    let target = convert::plane(plane);
+    let out = run("extrude_clean_planar_regions", |k| {
+        let built = run_parallel(k, kr, |wk, r| {
+            let b = extrude::extrude_region(wk, &target, &r, start, end)?;
+            finish_under(wk, b, Expect::SOLID, contract)
+        })?;
+        let mut breps = Vec::with_capacity(built.len());
+        let mut first_outward = None;
+        for piece in built {
+            match piece {
+                Ok((body, outward)) => {
+                    if breps.is_empty() {
+                        first_outward = outward;
+                    }
+                    breps.push(body);
+                }
+                Err(e) => return Ok(Out(Err(e))),
+            }
+        }
+        let combined = match <[_; 1]>::try_from(breps) {
+            Ok([only]) => return Ok(Out(Ok(Body::held(only, first_outward)))),
+            Err(breps) => combine_disjoint_breps(k, breps)?,
+        };
+        match finish_under(k, combined, Expect::SOLID.touching(), contract)? {
+            Ok((body, outward)) => Ok(Out(Ok(Body::held(body, outward)))),
+            Err(e) => Ok(Out(Err(e))),
+        }
+    })?;
+    out.0
 }
 
 /// A uniform prism along a plane's normal, as [`prism_section`] proves it.

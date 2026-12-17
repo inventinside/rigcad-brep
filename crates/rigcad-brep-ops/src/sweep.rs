@@ -87,7 +87,7 @@ pub use rigcad_brep::geom::certified::Verdict;
 /// kernel's own reasons.
 pub use rigcad_brep::sweep::api_brep::TaperCornerRefusal as CornerRefusal;
 
-use crate::body::{finish_closed, finish_proved, finish_under, Body, Contract, Expect, Outward};
+use crate::body::{finish_closed, finish_under, Body, Contract, Expect, Outward};
 use crate::error::status;
 use crate::order::{self, Order};
 use crate::session::{read_body, run, with_body};
@@ -1203,6 +1203,16 @@ pub fn sweep_round_closed_path(
     path: &[Curve],
     cap: bool,
 ) -> Result<Option<(Body, [Affine; 3])>> {
+    sweep_round_closed_path_with(profile, path, cap, Contract::Proved)
+}
+
+/// [`sweep_round_closed_path`] under `contract`.
+pub fn sweep_round_closed_path_with(
+    profile: &[Curve],
+    path: &[Curve],
+    cap: bool,
+    contract: Contract,
+) -> Result<Option<(Body, [Affine; 3])>> {
     let made = run("sweep_round_closed_path", |k| {
         let (Ok(made), Ok(along)) = (parse(k, profile), parse(k, path)) else {
             return Ok(None);
@@ -1229,7 +1239,7 @@ pub fn sweep_round_closed_path(
             let Some(curves) = made.curves.get(g) else {
                 return Ok(Some(Err(Error::Argument)));
             };
-            match round_closed_segments(k, curves, &segs, cap)? {
+            match round_closed_segments(k, curves, &segs, cap, contract)? {
                 Ok(t) => tubes.push(t),
                 Err(e) => return Ok(Some(Err(e))),
             }
@@ -1282,11 +1292,12 @@ fn round_closed_segments(
     curves: &[KCurve],
     segs: &[path::Segment],
     cap: bool,
+    contract: Contract,
 ) -> rigcad_brep::Result<Out<(Brep, [Affine; 3])>> {
     let expect = if cap { Expect::SOLID } else { Expect::FACES };
     match sweep_round_closed_segments(k, curves, segs, cap, &PATH) {
         Ok((b, motions)) => {
-            Ok(finish_proved(k, b, expect)?.map(|(b, _)| (b, motions.map(|t| Affine::of(&t)))))
+            Ok(finish_under(k, b, expect, contract)?.map(|(b, _)| (b, motions.map(|t| Affine::of(&t)))))
         }
         Err(e) => Ok(Err(status(e))),
     }
@@ -1326,6 +1337,17 @@ pub fn sweep_placed(
     frame: SweepFrame,
     cap: bool,
 ) -> Result<(Body, [Affine; 3], SweepRoute)> {
+    sweep_placed_with(profile, path, frame, cap, Contract::Proved)
+}
+
+/// [`sweep_placed`] under `contract`.
+pub fn sweep_placed_with(
+    profile: &[Curve],
+    path: &[Curve],
+    frame: SweepFrame,
+    cap: bool,
+    contract: Contract,
+) -> Result<(Body, [Affine; 3], SweepRoute)> {
     if let SweepFrame::Upright(u) = frame {
         if !u.iter().all(|x| x.is_finite()) {
             return Err(Error::Argument);
@@ -1351,7 +1373,7 @@ pub fn sweep_placed(
                 };
                 placed = line_placements(l.direction, l.length).map(|t| Affine::of(&t));
                 route = SweepRoute::Line;
-                return finish_proved(k, r, expect);
+                return finish_under(k, r, expect, contract);
             }
             PathShape::Undecided(d) => doubt = Some(d),
             PathShape::Not => {}
@@ -1372,7 +1394,7 @@ pub fn sweep_placed(
                         Err(_) => return Ok(Err(Error::Argument)),
                     };
                     route = SweepRoute::Arc;
-                    return finish_proved(k, r, expect);
+                    return finish_under(k, r, expect, contract);
                 }
                 PathShape::Undecided(d) => doubt = doubt.or(Some(d)),
                 PathShape::Not => {}
@@ -1386,7 +1408,7 @@ pub fn sweep_placed(
                         Ok((b, motions)) => {
                             placed = motions.map(|t| Affine::of(&t));
                             route = SweepRoute::Segments;
-                            finish_proved(k, b, expect)
+                            finish_under(k, b, expect, contract)
                         }
                         Err(e) => Ok(Err(status(e))),
                     };
@@ -1458,7 +1480,7 @@ pub fn sweep_placed(
             match curve_swept(k, &made.curves, &path_curve, closed, cap, &options) {
                 Ok(Ok((b, motions))) => {
                     placed = motions;
-                    finish_proved(k, b, expect)?
+                    finish_under(k, b, expect, contract)?
                 }
                 Ok(Err(e)) => Err(e),
                 Err(e) => Err(status(e)),
@@ -1471,7 +1493,7 @@ pub fn sweep_placed(
         // to an edge): the same exact pieces, the walls closing on each other. Where the curve
         // sweep builds, its result stays.
         Err(e) if frame == SweepFrame::Follow => {
-            match sweep_round_closed_path(profile, path, cap) {
+            match sweep_round_closed_path_with(profile, path, cap, contract) {
                 Ok(Some((b, placed))) => return Ok((b, placed, SweepRoute::Segments)),
                 Ok(None) | Err(_) => return Err(e),
             }

@@ -44,6 +44,7 @@
 use std::cell::Cell;
 use std::num::NonZeroUsize;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use rigcad_brep::blend::fillet_section::definition::StationMemo;
@@ -74,6 +75,15 @@ static FIXES: Mutex<Option<UpstreamFixes>> = Mutex::new(None);
 pub use rigcad_brep::kernel::SharedMemos;
 
 static SHARED_MEMOS: Mutex<Option<SharedMemos>> = Mutex::new(None);
+/// Process-wide default for `Kernel::certify_geometry` when a thread has not set
+/// an explicit override via [`certifying`] or [`set_thread_certify`].
+static DEFAULT_CERTIFY: AtomicBool = AtomicBool::new(true);
+
+/// Sets the process-wide default for "Certify geometry" (`Kernel::certify_geometry`)
+/// used by threads without an explicit [`certifying`] / [`set_thread_certify`] override.
+pub fn set_default_certify(on: bool) {
+    DEFAULT_CERTIFY.store(on, Ordering::Relaxed);
+}
 
 /// Names the memos this session's kernels share ([`fresh`] gives them to every kernel the
 /// pool makes). The application calls it once, beside [`set_fixes`], with the memos its
@@ -183,26 +193,31 @@ pub fn set_thread_fixes<'a>(
 /// panics. A thread outside it certifies (every proof, as before the setting): the application
 /// names the setting around the work of a design whose setting is off, nothing else does.
 pub fn certifying<R>(on: bool, f: impl FnOnce() -> R) -> R {
-    struct Restore(bool);
+    struct Restore(Option<bool>);
     impl Drop for Restore {
         fn drop(&mut self) {
             CERTIFY.with(|c| c.set(self.0));
         }
     }
-    let _restore = Restore(CERTIFY.with(|c| c.replace(on)));
+    let _restore = Restore(CERTIFY.with(|c| c.replace(Some(on))));
     f()
 }
 
 /// Sets this thread's "Certify geometry" for its calls from now on ([`certifying`] for a scope),
 /// giving the setting before, for the caller to put back.
 pub fn set_thread_certify(on: bool) -> bool {
-    CERTIFY.with(|c| c.replace(on))
+    let prev = certifies();
+    CERTIFY.with(|c| c.set(Some(on)));
+    prev
 }
 
-/// Whether this thread's calls certify their geometry ([`certifying`]; `true` outside it).
+/// Whether this thread's calls certify their geometry ([`certifying`]; defaults to
+/// [`set_default_certify`], which starts `true`).
 #[must_use]
 pub fn certifies() -> bool {
-    CERTIFY.with(Cell::get)
+    CERTIFY
+        .with(Cell::get)
+        .unwrap_or_else(|| DEFAULT_CERTIFY.load(Ordering::Relaxed))
 }
 
 /// The names of the fixes the kernel runs with now.
@@ -479,8 +494,8 @@ struct Empty(Option<(u64, u64)>);
 thread_local! {
     /// This thread's own fixes, when it named some ([`set_thread_fixes`]).
     static THREAD_FIXES: Cell<Option<UpstreamFixes>> = const { Cell::new(None) };
-    /// This thread's "Certify geometry" ([`certifying`]).
-    static CERTIFY: Cell<bool> = const { Cell::new(true) };
+    /// This thread's "Certify geometry" override ([`certifying`]).
+    static CERTIFY: Cell<Option<bool>> = const { Cell::new(None) };
     /// How many kernel calls this thread is inside: a panic now is caught ([`run_on`]).
     static IN_CALL: Cell<u32> = const { Cell::new(0) };
     /// Whether this thread is running the failure callback.
