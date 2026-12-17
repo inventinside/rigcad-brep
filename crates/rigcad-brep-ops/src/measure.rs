@@ -1029,6 +1029,22 @@ impl Body {
         Ok((lo, hi))
     }
 
+    /// Fast control-net axis-aligned bounding box (`tight = false`), suitable
+    /// for conservative disjointness culling and scale estimation without
+    /// sampling NURBS faces.
+    ///
+    /// # Errors
+    /// Same as [`Body::bounds`].
+    pub fn loose_bounds(&self) -> Result<([f64; 3], [f64; 3])> {
+        let x = read_body("loose_bounds", self, |k, b| brep_bounding_box(k, b, false))?;
+        let (lo, hi) = (array(x.min()), array(x.max()));
+        let finite = lo.iter().chain(&hi).all(|v| v.is_finite());
+        if !finite || lo.iter().zip(&hi).any(|(a, b)| a > b) {
+            return Err(Error::Status(crate::error::INVALID_INPUT));
+        }
+        Ok((lo, hi))
+    }
+
     /// How far the body reaches along the normal of the plane through `origin` with axes `x`
     /// and `y` (`x × y` made unit), measured from that plane: the least and the greatest level
     /// of its points, `[low, high]`. A copy of the body is moved rigidly into the plane's own

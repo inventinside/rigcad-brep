@@ -905,6 +905,63 @@ pub fn brep_bounds_contain(
     Ok(expected.is_contained_by(&brep_bounding_box(k, brep, false)?, tolerance))
 }
 
+/// Partition `breps` into connected components whose loose bounding boxes overlap
+/// (within `tolerance`), in deterministic index order.
+///
+/// If any bounding box is undefined or non-finite, all indices are returned in a
+/// single component so callers fall back to full pairwise union.
+pub fn brep_overlap_components(
+    k: &Kernel,
+    breps: &[Brep],
+    tolerance: f64,
+) -> Result<Vec<Vec<usize>>> {
+    let n = breps.len();
+    if n <= 1 {
+        return Ok(if n == 0 { Vec::new() } else { vec![vec![0]] });
+    }
+    let mut boxes = Vec::with_capacity(n);
+    for b in breps {
+        let bx = brep_bounding_box(k, b, false)?;
+        let (lo, hi) = (bx.min(), bx.max());
+        let ok = bx.is_defined()
+            && lo.x.is_finite()
+            && lo.y.is_finite()
+            && lo.z.is_finite()
+            && hi.x.is_finite()
+            && hi.y.is_finite()
+            && hi.z.is_finite()
+            && lo.x <= hi.x
+            && lo.y <= hi.y
+            && lo.z <= hi.z;
+        if !ok {
+            return Ok(vec![(0..n).collect()]);
+        }
+        boxes.push(bx);
+    }
+    let mut uf = geo_core::union_find::UnionFind::new(n);
+    for (i, box_i) in boxes.iter().enumerate() {
+        for (offset, box_j) in boxes.iter().skip(i + 1).enumerate() {
+            if !box_i.are_disjoint(box_j, tolerance) {
+                uf.union_indices(i, i + 1 + offset);
+            }
+        }
+    }
+    let mut root_to_slot = vec![usize::MAX; n];
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for i in 0..n {
+        let r = uf.find_index(i);
+        if let Some(slot_ref) = root_to_slot.get_mut(r) {
+            if *slot_ref == usize::MAX {
+                *slot_ref = groups.len();
+                groups.push(vec![i]);
+            } else if let Some(group) = groups.get_mut(*slot_ref) {
+                group.push(i);
+            }
+        }
+    }
+    Ok(groups)
+}
+
 /// Loose or tight face box (`SmApiFaceBoundingBox`); missing queries are `Unported`.
 pub fn face_bounding_box(k: &Kernel, brep: &Brep, face: FaceId, tight: bool) -> Result<Extent3d> {
     if tight {

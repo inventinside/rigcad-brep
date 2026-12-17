@@ -24,7 +24,9 @@ use rigcad_brep::error::Reason;
 use rigcad_brep::geom::a_object::BooleanOperation;
 use rigcad_brep::kernel::Kernel;
 use rigcad_brep::primitive::primitive_creation::p1::Boolean2d;
-use rigcad_brep::query::api_queries::{box_union, brep_bounding_box, brep_bounds_contain};
+use rigcad_brep::query::api_queries::{
+    box_union, brep_bounding_box, brep_bounds_contain, brep_overlap_components,
+};
 use rigcad_brep::topology::api_files::rebuild_native;
 use rigcad_brep::topology::brep::p3::brep_copy;
 use rigcad_brep::topology::brep::p4::shrink_folded_faces;
@@ -574,6 +576,44 @@ pub fn union_all_with(bodies: Vec<Body>, contract: Contract) -> Result<Body> {
         let mut held: Vec<(Brep, Proof)> = bodies.iter().map(take).collect();
         let expect = expect_of(k, &mut held, contract)?;
         let breps: Vec<Brep> = held.into_iter().map(|(b, _)| b).collect();
+        if expect.solid() && breps.len() >= 2 {
+            let comps = brep_overlap_components(k, &breps, 1e-4)?;
+            if comps.len() >= 2 {
+                let mut slots: Vec<Option<Brep>> = breps.into_iter().map(Some).collect();
+                let mut groups: Vec<Vec<Brep>> = Vec::with_capacity(comps.len());
+                for comp in comps {
+                    let mut group = Vec::with_capacity(comp.len());
+                    for idx in comp {
+                        if let Some(b) = slots.get_mut(idx).and_then(Option::take) {
+                            group.push(b);
+                        }
+                    }
+                    if !group.is_empty() {
+                        groups.push(group);
+                    }
+                }
+                let built = crate::session::run_parallel(k, groups, |wk, group| {
+                    match <[Brep; 1]>::try_from(group) {
+                        Ok([only]) => Ok(Some(only)),
+                        Err(many) => sm::union_all_breps_with(wk, many, |inner, pairs| {
+                            crate::session::run_parallel(inner, pairs, |pwk, (a, b)| {
+                                union_step(pwk, a, b)
+                            })
+                        }),
+                    }
+                })?;
+                let parts: Vec<Brep> = built.into_iter().flatten().collect();
+                let merged = match <[Brep; 1]>::try_from(parts) {
+                    Ok([only]) => Some(only),
+                    Err(many) if many.is_empty() => None,
+                    Err(many) => Some(sm::combine_disjoint_breps(k, many)?),
+                };
+                return match merged {
+                    Some(r) => finished(k, r, expect, contract),
+                    None => Ok(Done::Empty),
+                };
+            }
+        }
         match sm::union_all_breps_with(k, breps, |kernel, pairs| {
             crate::session::run_parallel(kernel, pairs, |wk, (a, b)| union_step(wk, a, b))
         })? {
